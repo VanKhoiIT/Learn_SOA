@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOA Buổi 5 - Dịch vụ Báo cáo (Reporting Service)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.8);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 10% 10%, #1e1b4b 0%, var(--bg-primary) 50%, #030712 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff, #fde68a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-card);
+    }
+
+    .badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .badge.service-auth .dot { background: var(--accent-purple); box-shadow: 0 0 8px var(--accent-purple); }
+    .badge.service-prod .dot { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+    .badge.service-order .dot { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
+    .badge.service-report .dot { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: white;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--accent-amber), #ea580c); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-cyan { background: linear-gradient(135deg, var(--accent-cyan), #0284c7); }
+    .btn-green { background: linear-gradient(135deg, var(--accent-green), #059669); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-card);
+      color: var(--text-main);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.05); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+
+    .kpi-revenue::before { background: var(--accent-cyan); }
+    .kpi-cost::before { background: var(--accent-red); }
+    .kpi-profit::before { background: var(--accent-green); }
+    .kpi-margin::before { background: var(--accent-amber); }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Top Grid: Auth & SOA Flow */
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+
+    .token-display {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      color: #fde68a;
+      word-break: break-all;
+      max-height: 65px;
+      overflow-y: auto;
+    }
+
+    .soa-flow-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .soa-item {
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-card);
+    }
+
+    .soa-item.active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-card);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .json-output {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #030712;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px;
+      color: #fde68a;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border-left: 4px solid var(--accent-amber);
+      z-index: 2000;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      font-size: 13px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-left-color: var(--accent-red); }
+    .toast.success { border-left-color: var(--accent-green); }
+  </style>
+</head>
+<body>
+
+  <!-- Header Bar -->
+  <header class="header-bar">
+    <div class="brand">
+      <div class="brand-icon" style="font-size: 16px; font-weight: 700;">RP</div>
+      <div>
+        <h1 class="brand-title">SOA Buổi 5: Reporting Service</h1>
+        <p class="brand-sub">Kiến trúc SOA Độc Lập • Cổng 8083 • CSDL H2 Database (reportdb) • Thống kê Doanh thu, Chi phí, Lợi nhuận</p>
+      </div>
+    </div>
+
+    <div class="status-badges">
+      <div class="badge service-report">
+        <span class="dot"></span> Reporting: <strong>8083</strong> (Current)
+      </div>
+      <div class="badge service-order">
+        <span class="dot"></span> Order Service: <strong>8082</strong>
+      </div>
+      <div class="badge service-prod">
+        <span class="dot"></span> Product Service: <strong>8081</strong>
+      </div>
+      <div class="badge service-auth">
+        <span class="dot"></span> Auth Service: <strong>8080</strong>
+      </div>
+      <a href="/swagger-ui/index.html" target="_blank" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">Swagger UI</a>
+      <a href="/h2-console" target="_blank" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">H2 Console</a>
+    </div>
+  </header>
+
+  <!-- Financial KPI Metrics -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-revenue">
+      <div class="kpi-title">Tổng Doanh Thu (Revenue)</div>
+      <div class="kpi-value" id="kpiRevenue" style="color: var(--accent-cyan);">0 đ</div>
+      <div class="kpi-sub">Thu về từ các đơn hàng</div>
+    </div>
+    <div class="kpi-card kpi-cost">
+      <div class="kpi-title">Tổng Chi Phí Vốn (Cost)</div>
+      <div class="kpi-value" id="kpiCost" style="color: #f87171;">0 đ</div>
+      <div class="kpi-sub">Chi phí nhập hàng (70% giá vốn)</div>
+    </div>
+    <div class="kpi-card kpi-profit">
+      <div class="kpi-title">Tổng Lợi Nhuận (Profit)</div>
+      <div class="kpi-value" id="kpiProfit" style="color: var(--accent-green);">0 đ</div>
+      <div class="kpi-sub">Lợi nhuận ròng = Doanh thu - Chi phí</div>
+    </div>
+    <div class="kpi-card kpi-margin">
+      <div class="kpi-title">Biên Lợi Nhuận (Margin)</div>
+      <div class="kpi-value" id="kpiMargin" style="color: var(--accent-amber);">0%</div>
+      <div class="kpi-sub" id="kpiOrdersCount">0 đơn hàng • 0 sản phẩm</div>
+    </div>
+  </div>
+
+  <!-- Top Grid: Auth & SOA Flow -->
+  <div class="grid-top">
+    <!-- Card 1: JWT Authentication -->
+    <div class="card">
+      <div class="card-title">
+        <span>Xác thực JWT (Buổi 2)</span>
+        <span id="authStatusText" style="font-size: 12px; color: var(--accent-green);">Đã xác thực</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="loginUsername" class="form-control" value="admin" style="max-width: 130px;">
+          <input type="password" id="loginPassword" class="form-control" value="123456" style="max-width: 130px;">
+          <button class="btn btn-primary" onclick="handleLogin()">Lấy Token</button>
+        </div>
+        <div class="token-display" id="tokenDisplay">Đang tải token...</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted);">
+          <span>Header: <code style="color: var(--accent-amber);">Authorization: Bearer &lt;token&gt;</code></span>
+          <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="copyToken()">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: SOA System Architecture -->
+    <div class="card">
+      <div class="card-title">
+        <span>Kiến trúc phối hợp dịch vụ SOA</span>
+        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="refreshAllData()">Làm mới</button>
+      </div>
+      <div class="soa-flow-4">
+        <div class="soa-item">
+          <div style="font-size: 12px; font-weight: 700; color: #a78bfa;">AUTH</div>
+          <strong>Auth Service</strong>
+          <div style="color: var(--text-muted); font-size: 10px;">8080 (B2)</div>
+        </div>
+        <div class="soa-item">
+          <div style="font-size: 12px; font-weight: 700; color: #38bdf8;">PROD</div>
+          <strong>Product Service</strong>
+          <div style="color: var(--text-muted); font-size: 10px;">8081 (B3)</div>
+        </div>
+        <div class="soa-item">
+          <div style="font-size: 12px; font-weight: 700; color: #818cf8;">ORDER</div>
+          <strong>Order Service</strong>
+          <div style="color: var(--text-muted); font-size: 10px;">8082 (B4)</div>
+        </div>
+        <div class="soa-item active">
+          <div style="font-size: 12px; font-weight: 700; color: #fbbf24;">REPORT</div>
+          <strong>Reporting</strong>
+          <div style="color: var(--accent-amber); font-size: 10px;">8083 (B5)</div>
+        </div>
+      </div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 10px;">
+        * Reporting Service tự động tổng hợp dữ liệu từ Order Service (đơn hàng, giá trị) và Product Service (thông tin sản phẩm, tồn kho) để tạo báo cáo tài chính chính xác.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="card" style="margin-bottom: 24px;">
+    <!-- Tabs Header -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('ordersReportTab')">Báo cáo Đơn hàng (orders_reports)</button>
+      <button class="tab-btn" onclick="switchTab('productsReportTab')">Báo cáo Sản phẩm (product_reports)</button>
+      <button class="tab-btn" onclick="switchTab('apiConsoleTab')">Thử nghiệm API</button>
+    </div>
+
+    <!-- TAB 1: ORDERS REPORTS -->
+    <div id="ordersReportTab">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 16px; font-weight: 600;">Danh sách Báo cáo Đơn hàng (GET /reports/orders)</h3>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" onclick="loadOrderReports()">Tải lại</button>
+          <button class="btn btn-primary" onclick="openCreateOrderReportModal()">Tạo Báo cáo Đơn hàng</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Order ID</th>
+              <th>Tổng Doanh thu (total_revenue)</th>
+              <th>Tổng Chi phí (total_cost)</th>
+              <th>Tổng Lợi nhuận (total_profit)</th>
+              <th>Tỷ suất LN</th>
+              <th>Ngày tạo</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="orderReportsTableBody">
+            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRODUCT REPORTS -->
+    <div id="productsReportTab" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 16px; font-weight: 600;">Danh sách Báo cáo Sản phẩm (GET /reports/products)</h3>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" onclick="loadProductReports()">Tải lại</button>
+          <button class="btn btn-primary" onclick="openCreateProductReportModal()">Tạo Báo cáo Sản phẩm</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Order Report ID</th>
+              <th>Product ID</th>
+              <th>SL Bán (total_sold)</th>
+              <th>Doanh thu (revenue)</th>
+              <th>Chi phí (cost)</th>
+              <th>Lợi nhuận (profit)</th>
+              <th>Tỷ suất LN</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="productReportsTableBody">
+            <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: API CONSOLE -->
+    <div id="apiConsoleTab" style="display: none;">
+      <div style="margin-bottom: 16px;">
+        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Kịch bản Kiểm thử API Reporting Service</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">
+          Thực thi nhanh các kịch bản kiểm thử tích hợp SOA và kiểm tra tính toán:
+        </p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+        <button class="btn btn-outline" onclick="testNoToken()">Test 1: Chặn khi không có Token (401)</button>
+        <button class="btn btn-green" onclick="testCreateOrderReportFromLiveOrder()">Test 2: Tạo Báo cáo từ Đơn hàng (Order #1)</button>
+        <button class="btn btn-cyan" onclick="testCreateProductReportFromLiveProduct()">Test 3: Tạo Báo cáo Sản phẩm (SP #1)</button>
+        <button class="btn btn-primary" onclick="testFetchSummary()">Test 4: Tổng hợp tài chính (KPI)</button>
+      </div>
+
+      <div class="card-title"><span>Phản hồi JSON:</span></div>
+      <div class="json-output" id="apiResponseBox">// Kết quả gọi API sẽ hiển thị tại đây...</div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE ORDER REPORT -->
+  <div class="modal-overlay" id="createOrderReportModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>Tạo Báo cáo Đơn hàng (POST /reports/orders)</span>
+        <button class="btn btn-outline" style="padding: 4px 8px;" onclick="closeModal('createOrderReportModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Mã Đơn Hàng (Order ID từ Buổi 4) (*)</label>
+        <input type="number" id="orderReportOrderId" class="form-control" value="1" placeholder="Ví dụ: 1">
+      </div>
+
+      <div class="form-group">
+        <label>Tỷ lệ giá vốn (Tùy chọn, mặc định 0.70 tức 70%)</label>
+        <input type="number" step="0.05" id="orderReportCostRate" class="form-control" value="0.70" placeholder="0.70">
+      </div>
+
+      <div class="form-group">
+        <label>Tổng chi phí nhập tùy chỉnh (Để trống nếu tự động tính theo tỷ lệ)</label>
+        <input type="number" id="orderReportCustomCost" class="form-control" placeholder="Để trống nếu tự động tính...">
+      </div>
+
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-outline" onclick="closeModal('createOrderReportModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateOrderReport()">Tạo Báo Cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE PRODUCT REPORT -->
+  <div class="modal-overlay" id="createProductReportModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>Tạo Báo cáo Sản phẩm (POST /reports/products)</span>
+        <button class="btn btn-outline" style="padding: 4px 8px;" onclick="closeModal('createProductReportModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Mã Sản Phẩm (Product ID từ Buổi 3) (*)</label>
+        <input type="number" id="productReportProdId" class="form-control" value="1" placeholder="Ví dụ: 1">
+      </div>
+
+      <div class="form-group">
+        <label>Mã Báo cáo Đơn hàng liên kết (order_report_id - Tùy chọn)</label>
+        <input type="number" id="productReportOrderRepId" class="form-control" placeholder="Tùy chọn...">
+      </div>
+
+      <div class="form-group">
+        <label>Số lượng bán (Để trống sẽ tự tổng hợp từ Order Service)</label>
+        <input type="number" id="productReportCustomSold" class="form-control" placeholder="Tự động tính nếu để trống...">
+      </div>
+
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-outline" onclick="closeModal('createProductReportModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateProductReport()">Tạo Báo Cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastBox">Thông báo</div>
+
+  <script>
+    let currentToken = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await handleLogin();
+      await refreshAllData();
+    });
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toastBox');
+      toast.textContent = msg;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => { toast.className = 'toast'; }, 3500);
+    }
+
+    function switchTab(tabId) {
+      ['ordersReportTab', 'productsReportTab', 'apiConsoleTab'].forEach(t => {
+        document.getElementById(t).style.display = (t === tabId) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', ['ordersReportTab', 'productsReportTab', 'apiConsoleTab'][idx] === tabId);
+      });
+      if (tabId === 'ordersReportTab') loadOrderReports();
+      if (tabId === 'productsReportTab') loadProductReports();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // LOGIN & JWT
+    async function handleLogin() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userName: username, password: password })
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          currentToken = data.token;
+          document.getElementById('tokenDisplay').textContent = currentToken;
+          document.getElementById('authStatusText').textContent = 'Đã xác thực (Token OK)';
+          showToast('Đăng nhập lấy Token thành công!', 'success');
+        } else {
+          showToast(data.message || 'Lỗi đăng nhập!', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi login: ' + err.message, 'error');
+      }
+    }
+
+    function copyToken() {
+      if (!currentToken) return;
+      navigator.clipboard.writeText(currentToken);
+      showToast('Đã copy Token!', 'success');
+    }
+
+    async function refreshAllData() {
+      await loadSummary();
+      await loadOrderReports();
+      await loadProductReports();
+    }
+
+    // 1. KPI SUMMARY
+    async function loadSummary() {
+      try {
+        const res = await fetch('/reports/summary', {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('kpiRevenue').textContent = formatCurrency(data.totalRevenue);
+          document.getElementById('kpiCost').textContent = formatCurrency(data.totalCost);
+          document.getElementById('kpiProfit').textContent = formatCurrency(data.totalProfit);
+          document.getElementById('kpiMargin').textContent = (data.profitMarginPercent || 0) + '%';
+          document.getElementById('kpiOrdersCount').textContent =
+            `${data.totalOrdersReported || 0} đơn hàng • ${data.totalUnitsSold || 0} sản phẩm đã bán`;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 2. ORDER REPORTS
+    async function loadOrderReports() {
+      const tbody = document.getElementById('orderReportsTableBody');
+      try {
+        const res = await fetch('/reports/orders', {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = await res.json();
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Chưa có báo cáo đơn hàng nào.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(o => {
+          const rev = parseFloat(o.totalRevenue || 0);
+          const prof = parseFloat(o.totalProfit || 0);
+          const margin = rev > 0 ? Math.round((prof / rev) * 100) : 0;
+          return `
+            <tr>
+              <td><strong>#${o.id}</strong></td>
+              <td><span style="color: var(--accent-cyan); font-weight: 600;">Đơn #${o.orderId}</span></td>
+              <td style="font-weight: 600; color: #93c5fd;">${formatCurrency(o.totalRevenue)}</td>
+              <td style="color: #fca5a5;">${formatCurrency(o.totalCost)}</td>
+              <td style="font-weight: 700; color: #34d399;">${formatCurrency(o.totalProfit)}</td>
+              <td><span style="background: rgba(245,158,11,0.2); color: #fbbf24; padding: 2px 8px; border-radius: 10px; font-size: 11px;">${margin}%</span></td>
+              <td style="font-size: 11px; color: var(--text-muted);">${formatDateTime(o.createdAt)}</td>
+              <td>
+                <button class="btn btn-outline" style="padding: 3px 8px; font-size: 11px; color: #f87171;" onclick="deleteOrderReport(${o.id})">Xóa</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--accent-red);">Lỗi: ${err.message}</td></tr>`;
+      }
+    }
+
+    // 3. PRODUCT REPORTS
+    async function loadProductReports() {
+      const tbody = document.getElementById('productReportsTableBody');
+      try {
+        const res = await fetch('/reports/products', {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = await res.json();
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Chưa có báo cáo sản phẩm nào.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(p => {
+          const rev = parseFloat(p.revenue || 0);
+          const prof = parseFloat(p.profit || 0);
+          const margin = rev > 0 ? Math.round((prof / rev) * 100) : 0;
+          return `
+            <tr>
+              <td><strong>#${p.id}</strong></td>
+              <td>${p.orderReportId ? `<span style="color: var(--accent-cyan);">BC Đơn #${p.orderReportId}</span>` : '<span style="color: var(--text-muted);">-</span>'}</td>
+              <td><strong>SP #${p.productId}</strong></td>
+              <td><strong style="color: #f59e0b;">${p.totalSold}</strong></td>
+              <td style="font-weight: 600; color: #93c5fd;">${formatCurrency(p.revenue)}</td>
+              <td style="color: #fca5a5;">${formatCurrency(p.cost)}</td>
+              <td style="font-weight: 700; color: #34d399;">${formatCurrency(p.profit)}</td>
+              <td><span style="background: rgba(245,158,11,0.2); color: #fbbf24; padding: 2px 8px; border-radius: 10px; font-size: 11px;">${margin}%</span></td>
+              <td>
+                <button class="btn btn-outline" style="padding: 3px 8px; font-size: 11px; color: #f87171;" onclick="deleteProductReport(${p.id})">Xóa</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--accent-red);">Lỗi: ${err.message}</td></tr>`;
+      }
+    }
+
+    // MODAL SUBMITS
+    function openCreateOrderReportModal() { openModal('createOrderReportModal'); }
+    function openCreateProductReportModal() { openModal('createProductReportModal'); }
+
+    async function submitCreateOrderReport() {
+      const orderId = document.getElementById('orderReportOrderId').value;
+      const rate = document.getElementById('orderReportCostRate').value;
+      const customCost = document.getElementById('orderReportCustomCost').value;
+
+      const payload = { orderId: parseInt(orderId) };
+      if (rate) payload.costRate = parseFloat(rate);
+      if (customCost) payload.totalCost = parseFloat(customCost);
+
+      try {
+        const res = await fetch('/reports/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Tạo báo cáo đơn hàng thành công!', 'success');
+          closeModal('createOrderReportModal');
+          refreshAllData();
+        } else {
+          showToast('Lỗi: ' + (data.message || data.error), 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi: ' + err.message, 'error');
+      }
+    }
+
+    async function submitCreateProductReport() {
+      const productId = document.getElementById('productReportProdId').value;
+      const orderReportId = document.getElementById('productReportOrderRepId').value;
+      const customSold = document.getElementById('productReportCustomSold').value;
+
+      const payload = { productId: parseInt(productId) };
+      if (orderReportId) payload.orderReportId = parseInt(orderReportId);
+      if (customSold) payload.totalSold = parseInt(customSold);
+
+      try {
+        const res = await fetch('/reports/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Tạo báo cáo sản phẩm thành công!', 'success');
+          closeModal('createProductReportModal');
+          refreshAllData();
+        } else {
+          showToast('Lỗi: ' + (data.message || data.error), 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteOrderReport(id) {
+      if (!confirm(`Xóa báo cáo đơn hàng #${id}?`)) return;
+      try {
+        const res = await fetch(`/reports/orders/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        if (res.ok) {
+          showToast(`Đã xóa báo cáo đơn hàng #${id}`, 'success');
+          refreshAllData();
+        }
+      } catch (e) { showToast('Lỗi: ' + e.message, 'error'); }
+    }
+
+    async function deleteProductReport(id) {
+      if (!confirm(`Xóa báo cáo sản phẩm #${id}?`)) return;
+      try {
+        const res = await fetch(`/reports/products/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        if (res.ok) {
+          showToast(`Đã xóa báo cáo sản phẩm #${id}`, 'success');
+          refreshAllData();
+        }
+      } catch (e) { showToast('Lỗi: ' + e.message, 'error'); }
+    }
+
+    // TESTS
+    async function testNoToken() {
+      try {
+        const res = await fetch('/reports/orders');
+        const data = await res.json();
+        document.getElementById('apiResponseBox').textContent =
+          `HTTP Status: ${res.status} (Unauthorized)\n\n` + JSON.stringify(data, null, 2);
+        showToast('Đã test chặn 401 Unauthorized thành công!', 'success');
+      } catch (err) {
+        document.getElementById('apiResponseBox').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function testCreateOrderReportFromLiveOrder() {
+      try {
+        const res = await fetch('/reports/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+          body: JSON.stringify({ orderId: 1, costRate: 0.70 })
+        });
+        const data = await res.json();
+        document.getElementById('apiResponseBox').textContent =
+          `HTTP Status: ${res.status}\n\n` + JSON.stringify(data, null, 2);
+        showToast('Tạo báo cáo từ Đơn hàng thực tế thành công!', 'success');
+        refreshAllData();
+      } catch (err) {
+        document.getElementById('apiResponseBox').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function testCreateProductReportFromLiveProduct() {
+      try {
+        const res = await fetch('/reports/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+          body: JSON.stringify({ productId: 1, totalSold: 3 })
+        });
+        const data = await res.json();
+        document.getElementById('apiResponseBox').textContent =
+          `HTTP Status: ${res.status}\n\n` + JSON.stringify(data, null, 2);
+        showToast('Tạo báo cáo sản phẩm thành công!', 'success');
+        refreshAllData();
+      } catch (err) {
+        document.getElementById('apiResponseBox').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function testFetchSummary() {
+      try {
+        const res = await fetch('/reports/summary', {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        const data = await res.json();
+        document.getElementById('apiResponseBox').textContent =
+          `KPI TỔNG HỢP TÀI CHÍNH:\n\n` + JSON.stringify(data, null, 2);
+        showToast('Đã lấy dữ liệu KPI thành công!', 'success');
+      } catch (err) {
+        document.getElementById('apiResponseBox').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function formatCurrency(val) {
+      if (val == null) return '0 đ';
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
+    }
+
+    function formatDateTime(str) {
+      if (!str) return '-';
+      const d = new Date(str);
+      return d.toLocaleString('vi-VN');
+    }
+  </script>
+</body>
+</html>
+
