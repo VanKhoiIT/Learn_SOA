@@ -173,7 +173,11 @@ public class ProductServiceCommunicator {
                     .build();
 
             HttpResponse<String> putRes = httpClient.send(putReq, HttpResponse.BodyHandlers.ofString());
-            log.info("Tru ton kho san pham ID={} thanh cong tu {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            if (putRes.statusCode() == 200) {
+                log.info("Tru ton kho san pham ID={} thanh cong tu {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            } else {
+                log.warn("Tru ton kho san pham ID={} that bai khi yeu cau {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            }
             return putRes.statusCode() == 200;
         } catch (Exception e) {
             log.warn("Khong the tu dong cap nhat tru ton kho cho san pham ID={}: {}", productId, e.getMessage());
@@ -226,7 +230,11 @@ public class ProductServiceCommunicator {
                     .build();
 
             HttpResponse<String> putRes = httpClient.send(putReq, HttpResponse.BodyHandlers.ofString());
-            log.info("Hoan tra ton kho san pham ID={} thanh cong tu {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            if (putRes.statusCode() == 200) {
+                log.info("Hoan tra ton kho san pham ID={} thanh cong tu {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            } else {
+                log.warn("Hoan tra ton kho san pham ID={} that bai khi yeu cau {} -> {} (Status: {})", productId, currentQty, newQty, putRes.statusCode());
+            }
             return putRes.statusCode() == 200;
         } catch (Exception e) {
             log.warn("Khong the hoan tra ton kho cho san pham ID={}: {}", productId, e.getMessage());
